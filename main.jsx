@@ -190,7 +190,12 @@ function App(){
   }
   if(!dragging)b.pinch=null
   resize()
-  const events={resize,pointermove:move,pointerdown:press,pointerup:release,pointercancel:release,blur:release}
+  // Include menus rendered outside main, but preserve native text editing.
+  function preventSelection(e){
+   if(!e.target.closest?.('.sentence input'))e.preventDefault()
+  }
+  const events={resize,pointermove:move,pointerdown:press,pointerup:release,pointercancel:release,blur:release,
+   contextmenu:preventSelection,selectstart:preventSelection,dragstart:preventSelection}
   document.documentElement.addEventListener('pointerleave',hide)
   for(const [name,fn] of Object.entries(events))window.addEventListener(name,fn)
   return ()=>{
