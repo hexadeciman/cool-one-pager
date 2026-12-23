@@ -1,4 +1,5 @@
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.sentence input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body{margin:0;font:500 16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;color:#181816}
 main{height:100dvh;display:grid;place-items:center;transition:background-color .4s;overflow:hidden;position:relative}
 .grain:before{content:"";position:absolute;inset:0;opacity:.16;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg' width='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h150v150H0z'/%3E%3C/svg%3E")}
