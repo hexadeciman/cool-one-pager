@@ -250,7 +250,14 @@ function App(){
  return <main style={{backgroundColor:background}} className={bg==='Grainy paper'?'grain':''}>
  <meta name="theme-color" content={background}/>
  {rings}
- {hidden&&<button className="restore glass" onClick={()=>setHidden(false)}>Show controls</button>}
+ {hidden&&<button className="restore glass" aria-label="Show controls" onClick={()=>setHidden(false)}
+  style={{width:44,height:44,padding:0,borderRadius:'50%'}}>
+  <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
+   stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+   <path d="M10 2h4l.7 2.7 1.7.7 2.4-1.4 2.8 2.8-1.4 2.4.7 1.7 2.1.6v3l-2.1.6-.7 1.7 1.4 2.4-2.8 2.8-2.4-1.4-1.7.7L14 24h-4l-.7-2.7-1.7-.7L5.2 22l-2.8-2.8 1.4-2.4-.7-1.7L1 14.5v-3l2.1-.6.7-1.7-1.4-2.4L5.2 4l2.4 1.4 1.7-.7Z" transform="translate(0 -1)"/>
+   <circle cx="12" cy="12" r="3.5"/>
+  </svg>
+ </button>}
  <div ref={outline} className="brush" hidden aria-hidden="true"/>
  <section ref={panel} style={{visibility:hidden?'hidden':'visible'}}>
  <div className="panel-actions">
