@@ -77,10 +77,13 @@ main{container-type:size}
 section{max-height:94dvh;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;padding:6px}
 .panel-actions{grid-column:1/-1;display:flex;justify-content:center;gap:8px;margin-bottom:.65em}
 .panel-actions button,main .restore{justify-content:center;width:auto;font-size:13px;min-height:44px;gap:.4em;white-space:nowrap}
-.panel-actions span{font-weight:700}
-.panel-actions [aria-checked=true] span{color:#006144}
-.restore{position:absolute;opacity:0;pointer-events:none}
-.restore:focus-visible{opacity:1;pointer-events:auto}
+.panel-actions{position:sticky;top:0;z-index:2}
+.panel-actions button,main .restore{background-color:#faf7efe6;color:#181816}
+.panel-actions i{display:block;flex:none;width:34px;height:20px;padding:3px;border-radius:20px;background:#77746e}
+.panel-actions i::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white}
+.panel-actions [aria-checked=true] i{background:#006144}
+.panel-actions [aria-checked=true] i::after{transform:translateX(14px)}
+main .restore{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:0 1.25em}
 .menu:is(.palette,.sentence){width:min(378px,95vw);max-height:min(88dvh,var(--radix-popover-content-available-height));overflow:auto;overscroll-behavior:contain;padding:10px;background:#fffcf5fa}
 .palette{display:flex;flex-direction:column}
 .palette header,.palette footer{display:flex;align-items:center;justify-content:space-between;padding:0 8px;flex:none}
@@ -99,9 +102,6 @@ section{max-height:94dvh;overflow:auto;scrollbar-width:none;overscroll-behavior:
 .sentence form button{background:#181816;color:white;height:44px}
 .sentence button:disabled{opacity:.45}
 .sentence>button{width:100%;justify-content:flex-start}
-@media(max-width:560px),(any-pointer:coarse){
- main .restore{opacity:1;pointer-events:auto;top:50%;left:50%;transform:translate(-50%,-50%);padding:0 1.25em}
-}
 @media(max-width:560px),(pointer:coarse){
  section{width:min(430px,75vw);font-size:14px}
  .row button,.cutout button,.layers button{min-height:44px}
