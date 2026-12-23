@@ -221,6 +221,27 @@ function App(){
  const requested=visible.reduce((sum,l)=>sum+l.scale/100,0)
  const [budget,setBudget]=useState(.24)
  const panel=useRef()
+ const gear=useRef()
+ function hideControls(event){
+  const button=gear.current
+  const from=event.currentTarget.getBoundingClientRect()
+  const to=button.getBoundingClientRect()
+  setHidden(true)
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  // The pill contracts from its right edge as it travels to the corner.
+  const dx=from.right-to.right,dy=from.top-to.top
+  button.animate([
+   {transform:`translate(${dx}px,${dy}px)`,width:from.width+'px',backgroundColor:'#faf7efe6'},
+   {transform:`translate(${dx*.4}px,${dy*.65}px)`,width:'48px',offset:.52},
+   {transform:'translate(-3px,-4px)',width:'44px',offset:.84},
+   {transform:'none',width:'44px'}
+  ],{duration:560,easing:'cubic-bezier(.4,0,.18,1)'})
+  button.querySelector('svg').animate([
+   {opacity:0,transform:'scale(.3) rotate(-135deg)'},
+   {opacity:1,transform:'scale(1.14) rotate(8deg)',offset:.76},
+   {opacity:1,transform:'none'}
+  ],{duration:470,delay:90,fill:'backwards',easing:'ease-out'})
+ }
  useEffect(()=>{
   const resize=()=>{
    const shortSide=Math.min(innerWidth,innerHeight)
@@ -250,18 +271,18 @@ function App(){
  return <main style={{backgroundColor:background}} className={bg==='Grainy paper'?'grain':''}>
  <meta name="theme-color" content={background}/>
  {rings}
- {hidden&&<button className="restore glass" aria-label="Show controls" onClick={()=>setHidden(false)}
-  style={{width:44,height:44,padding:0,borderRadius:'50%'}}>
+ <button ref={gear} className="restore glass" aria-label="Show controls" onClick={()=>setHidden(false)}
+  style={{visibility:hidden?'visible':'hidden'}}>
   <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
    stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
    <path d="M10 2h4l.7 2.7 1.7.7 2.4-1.4 2.8 2.8-1.4 2.4.7 1.7 2.1.6v3l-2.1.6-.7 1.7 1.4 2.4-2.8 2.8-2.4-1.4-1.7.7L14 24h-4l-.7-2.7-1.7-.7L5.2 22l-2.8-2.8 1.4-2.4-.7-1.7L1 14.5v-3l2.1-.6.7-1.7-1.4-2.4L5.2 4l2.4 1.4 1.7-.7Z" transform="translate(0 -1)"/>
    <circle cx="12" cy="12" r="3.5"/>
   </svg>
- </button>}
+ </button>
  <div ref={outline} className="brush" hidden aria-hidden="true"/>
- <section ref={panel} style={{visibility:hidden?'hidden':'visible'}}>
+ <section ref={panel} inert={hidden} style={{visibility:hidden?'hidden':'visible'}}>
  <div className="panel-actions">
- <button className="glass" onClick={()=>setHidden(true)}>Hide controls</button>
+ <button className="glass" onClick={hideControls}>Hide controls</button>
  <button className="glass" role="switch" aria-label="Dragging" aria-checked={dragging}
   onClick={()=>save(m=>({...m,dragging:!dragging}))}>Dragging <i aria-hidden="true"/></button>
  </div>
