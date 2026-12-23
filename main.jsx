@@ -87,7 +87,7 @@ function Control({label,name=label,min,max,step=1,value,change,unit=''}) {
 
 const key='rolling-layers-v1'
 function initial(){
- const names=['Gluten','Libre Franklin',...Object.keys(fonts).filter(n=>!['Gluten','Libre Franklin'].includes(n))]
+ const names=Object.keys(fonts)
  try{
   const saved=JSON.parse(localStorage.getItem(key))
   if(saved?.layers.length===names.length&&saved.layers.every(l=>names.includes(l.font))){
@@ -101,11 +101,21 @@ function initial(){
   }
  }catch{}
  const paused=matchMedia('(prefers-reduced-motion: reduce)').matches
- return {active:1,bg:'Warm paper',layers:names.map((font,i)=>({
-  id:i+1,font,visible:i<2,weight:fonts[font].max,scale:i===0?100:70,spacing:4,
-  speed:paused?0:[1,.7,1.2,.9][i%4],phrase:Object.keys(phrases)[i%4],
-  fg:['Black','Electric blue','Vermilion','Forest','Plum','Ochre','Teal','Rose'][i]
- }))}
+ const preset=[
+  {font:'Gluten',fg:'Black',speed:.2,spacing:4,scale:100,custom:"Real G's move in silence like lasagna."},
+  {font:'Gluten',fg:'Roasted Fig',speed:-.2,spacing:4,scale:70,custom:"No such thing as a life that's better than yours."},
+  {font:'Sour Gummy',fg:'Vermilion',speed:.3,spacing:-5,scale:100,custom:'May the best of your todays be the worst of your tomorrows.'},
+  {font:'Gluten',fg:'Navy',speed:-.2,spacing:-9,scale:44,custom:"Everything I'm not made me everything I am."},
+  {font:'Anybody',fg:'Plum',speed:1,phrase:'Poetic'},
+  {font:'Smooch Sans',fg:'Ochre',speed:.7,phrase:'Reflective'},
+  {font:'Genos',fg:'Teal',speed:1.2,phrase:'Playful'},
+  {font:'Sour Gummy',fg:'Rose',speed:.9,phrase:'Literal'}
+ ]
+ return {active:4,bg:'Warm paper',radius:18,cutout:'Paper fold',dragging:false,
+  layers:preset.map((layer,i)=>({
+   id:i+1,visible:!!layer.custom,weight:fonts[layer.font].max,spacing:4,scale:70,
+   phrase:'Custom',...layer,speed:paused?0:layer.speed
+  }))}
 }
 
 const cutouts={'Paper fold':0,'Ribbon twist':1,'Undertow':2,'Glass flutes':3,'Zipper':4,'Pixel scatter':5}
@@ -127,7 +137,7 @@ function Ring({layer,inset,scale,brush,cutout}){
 }
 
 function App(){
- const [hidden,setHidden]=useState(false)
+ const [hidden,setHidden]=useState(true)
  const [model,save]=useState(initial)
  const {layers,active,bg,radius=27,cutout='Paper fold',dragging=true}=model
  const background=paper[bg]
