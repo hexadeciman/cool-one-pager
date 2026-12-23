@@ -45,7 +45,7 @@ button svg{flex:none}
  .speed{padding:0 .85em;gap:.65em}
 }
 .speed output{width:3.8em;flex:none}
-main{container-type:size}
+main{container-type:size;isolation:isolate}
 .cutout{position:relative;margin-top:.65em}
 .cutout>span{position:absolute;z-index:1;left:1.48em;top:50%;transform:translateY(-50%);font-size:.88em;pointer-events:none}
 .cutout button{width:100%;padding-left:6em;justify-content:flex-end;height:3.35em}
