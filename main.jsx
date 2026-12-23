@@ -1,3 +1,4 @@
+import Face from "./holographic-face"
 import * as Popover from '@radix-ui/react-popover'
 import React,{useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -91,6 +92,7 @@ function initial(){
  try{
   const saved=JSON.parse(localStorage.getItem(key))
   if(saved?.layers.length===names.length&&saved.layers.every(l=>names.includes(l.font))){
+   if(!saved.face||saved.face==='Original')saved.face='Alice'
    // Older saves identified a layer by its original typeface.
    if(typeof saved.active==='string'){
     saved.active=saved.layers.findIndex(l=>l.font===saved.active)+1
@@ -111,7 +113,7 @@ function initial(){
   {font:'Genos',fg:'Teal',speed:1.2,phrase:'Playful'},
   {font:'Sour Gummy',fg:'Rose',speed:.9,phrase:'Literal'}
  ]
- return {active:4,bg:'Warm paper',radius:18,cutout:'Paper fold',dragging:false,
+ return {active:4,bg:'Warm paper',radius:18,cutout:'Paper fold',dragging:false,face:'Alice',
   layers:preset.map((layer,i)=>({
    id:i+1,visible:!!layer.custom,weight:fonts[layer.font].max,spacing:4,scale:70,
    phrase:'Custom',...layer,speed:paused?0:layer.speed
@@ -281,6 +283,7 @@ function App(){
  return <main style={{backgroundColor:background}} className={bg==='Grainy paper'?'grain':''}>
  <meta name="theme-color" content={background}/>
  {rings}
+ <Face model={model.face} visible={hidden} inset={inset}/>
  <button ref={gear} className="restore glass" aria-label="Show controls" onClick={()=>setHidden(false)}
   style={{visibility:hidden?'visible':'hidden'}}>
   <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -301,6 +304,9 @@ function App(){
  <Control label="Boldness" min={400} max={maxWeight} step={10} value={weight} change={field('weight')}/>
  <Control label="Font size" min={20} max={250} value={scale} change={field('scale')} unit="%"/>
  <Control label="Radius" name="Global distortion radius" min={5} max={60} value={radius} change={radius=>save(m=>({...m,radius}))} unit="%"/>
+ <div className="cutout"><span>Model</span>
+ <Picker label="Model" items={{Alice:0,Aiden:1,'Mint head':2}} value={model.face} set={face=>save(m=>({...m,face}))}/>
+ </div>
  <div className="cutout"><span>Cutout</span>
  <Picker label="Cutout" items={cutouts} value={cutout} set={cutout=>save(m=>({...m,cutout}))}/>
  </div>

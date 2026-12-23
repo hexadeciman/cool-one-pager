@@ -8,7 +8,7 @@ try{
  await p.goto(process.argv[2]||'http://localhost:5173')
  const button=name=>p.getByRole('button',{name,exact:typeof name==='string'})
  const picker=button(/^Typeface/)
- const images=()=>p.locator('canvas').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')))
+ const images=()=>p.locator('canvas[aria-label]').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')))
  await button('Show controls').waitFor()
  assert.equal(await picker.isVisible(),false)
  assert.equal((await images()).length,4)
