@@ -216,8 +216,15 @@ function App(){
  const panel=useRef()
  useEffect(()=>{
   const resize=()=>{
+   const shortSide=Math.min(innerWidth,innerHeight)
+   // On phones the controls float over the lettering. Leave the center
+   // open, but don't squeeze every ring into the narrow panel margins.
+   if(shortSide<=560){
+    setBudget(.385)
+    return
+   }
    const {width,height}=panel.current.getBoundingClientRect()
-   setBudget(Math.max(.12,Math.min(innerWidth-width,innerHeight-height)/2/Math.min(innerWidth,innerHeight)-.006))
+   setBudget(Math.max(.12,Math.min(innerWidth-width,innerHeight-height)/2/shortSide-.006))
   }
   const observer=new ResizeObserver(resize)
   observer.observe(panel.current)
