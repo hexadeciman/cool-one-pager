@@ -1,5 +1,7 @@
 # Everything Moves
 
+[Live demo](https://hexadeciman.github.io/cool-one-pager/)
+
 An interactive typography experiment built with React, Canvas, and Vite. Drag an edge to bend the moving text, then release it to watch it spring back.
 
 ## Local development
