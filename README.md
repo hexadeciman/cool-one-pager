@@ -2,7 +2,9 @@
 
 [Live demo](https://hexadeciman.github.io/cool-one-pager/)
 
-An interactive typography experiment built with React, Canvas, and Vite. Drag an edge to bend the moving text, then release it to watch it spring back.
+Move your pointer or slide a finger over the letters to magnify them. Open the gear in the bottom-right corner to change the type, colors, and motion. Turn on **Dragging** to pull an edge and watch it spring back.
+
+[![Four rings of moving type on warm paper, with enlarged letters under the circular pointer](preview.png)](https://hexadeciman.github.io/cool-one-pager/)
 
 ## Local development
 
