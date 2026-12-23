@@ -130,6 +130,12 @@ function App(){
  const [hidden,setHidden]=useState(false)
  const [model,save]=useState(initial)
  const {layers,active,bg,radius=27,cutout='Paper fold'}=model
+ const background=paper[bg]
+ React.useLayoutEffect(()=>{
+  // Match the space Safari exposes outside the canvas and during overscroll.
+  document.documentElement.style.backgroundColor=background
+  document.body.style.backgroundColor=background
+ },[background])
  const brush=useRef({x:Infinity,y:Infinity,radius:1})
  const outline=useRef()
  useEffect(()=>{
@@ -227,7 +233,8 @@ function App(){
   inset+=height*.132
   return ring
  })
- return <main style={{backgroundColor:paper[bg]}} className={bg==='Grainy paper'?'grain':''}>
+ return <main style={{backgroundColor:background}} className={bg==='Grainy paper'?'grain':''}>
+ <meta name="theme-color" content={background}/>
  {rings}
  {hidden&&<button className="restore glass" onClick={()=>setHidden(false)}>Show controls</button>}
  <div ref={outline} className="brush" hidden aria-hidden="true"/>
