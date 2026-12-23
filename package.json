@@ -1,0 +1,24 @@
+{
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/alexandria": "^5.3.1",
+    "@fontsource-variable/anybody": "^5.3.1",
+    "@fontsource-variable/genos": "^5.3.1",
+    "@fontsource-variable/gluten": "^5.3.1",
+    "@fontsource-variable/golos-text": "^5.3.1",
+    "@fontsource-variable/libre-franklin": "^5.3.1",
+    "@fontsource-variable/smooch-sans": "^5.3.1",
+    "@fontsource-variable/sour-gummy": "^5.3.1",
+    "@radix-ui/react-popover": "^1.4.1",
+    "@radix-ui/react-select": "^2.5.1",
+    "@radix-ui/react-slider": "^1.7.1",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.5"
+  }
+}

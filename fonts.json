@@ -1,0 +1,34 @@
+{
+  "Libre Franklin": {
+    "id": "libre-franklin",
+    "max": 900
+  },
+  "Golos Text": {
+    "id": "golos-text",
+    "max": 900
+  },
+  "Alexandria": {
+    "id": "alexandria",
+    "max": 900
+  },
+  "Anybody": {
+    "id": "anybody",
+    "max": 900
+  },
+  "Smooch Sans": {
+    "id": "smooch-sans",
+    "max": 900
+  },
+  "Genos": {
+    "id": "genos",
+    "max": 900
+  },
+  "Gluten": {
+    "id": "gluten",
+    "max": 900
+  },
+  "Sour Gummy": {
+    "id": "sour-gummy",
+    "max": 900
+  }
+}

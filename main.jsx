@@ -1,0 +1,252 @@
+import * as Popover from '@radix-ui/react-popover'
+import React,{useEffect,useRef,useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import * as Slider from '@radix-ui/react-slider'
+import * as Select from '@radix-ui/react-select'
+import {animate} from './motion'
+import './style.css'
+
+import {palette2026} from './palette2026'
+import fonts from './fonts.json'
+import FontPicker,{family} from './FontPicker'
+const phrases={
+ Poetic:'Everything moves even when nothing seems to change',
+ Reflective:'We spend our lives going in circles looking for something new',
+ Playful:'Please keep your eyes inside the moving letters at all times',
+ Literal:'These words will keep going around until you tell them to stop'
+}
+const paper={'Warm paper':'#f5f0e6',Ivory:'#faf7ef',Sand:'#e8dfce','Grainy paper':'#f3ebda'}
+const ink={Black:'#000000','Soft black':'#222220',Chocolate:'#49291f','Electric blue':'#183cff',Vermilion:'#ed411f',Forest:'#006144',Cobalt:'#12319e',Plum:'#622045',Orchid:'#a638dc',Rose:'#ed2360',Ochre:'#bc7506',Teal:'#00797d',Olive:'#64752a',Navy:'#112441',Coral:'#ff7156',Lilac:'#ac91f3',White:'#ffffff',...palette2026}
+
+const families=[
+ ['Black','Soft black','Graphite Cocoa','Warm Pewter','Olive Taupe','Universal Khaki inspired','Champagne Sand','White'],
+ ['Espresso Veil','Chocolate','Burnt Umber','Cacao Dust','Redwood','Brick Sienna','Clay Rouge'],
+ ['Oxblood Silk','Cherry Lacquer','Vermilion','Persimmon','Coral','Apricot Flame'],
+ ['Ochre','Saffron Gold','Honey Wheat','Butter Glow','Lemon Chiffon Mist'],
+ ['Moss Velvet','Olive Stone','Olive','Tarragon Mist','Chartreuse Dust','Fern Ash','Sage Frost'],
+ ['Pine Ink','Forest','Jade Shadow','Eucalyptus Smoke','Watery Jade'],
+ ['Petrol Glass','Transformative Teal inspired','Teal','Deep Lagoon','Sea Mineral','Glacier Blue'],
+ ['Navy','Cobalt','Electric blue','Storm Denim','Slate Tide','Degas Mist','Periwinkle Haze'],
+ ['Aubergine Noir','Ultraviolet Silk','Electric Iris','Orchid','Lilac','Digital Lilac','Orchid Milk'],
+ ['Roasted Fig','Mulberry Ink','Plum','Damson','Mauve Smoke','Dusty Peony','Rose','Flamingo Clay','Guava Pop']
+]
+function ColorPicker({label,items,value,set}){
+ const [preview,show]=useState(null)
+ const rows=items===ink?families:[['Sand','Grainy paper','Warm paper','Ivory']]
+ return <Popover.Root onOpenChange={()=>show(null)}>
+  <Popover.Trigger className="glass swatch" aria-label={label+' — '+value} title={label+' — '+value}><i style={{background:items[value]}}/></Popover.Trigger>
+  <Popover.Portal><Popover.Content className="glass menu palette" aria-label={label} collisionPadding={8} sideOffset={8}
+   onOpenAutoFocus={e=>{e.preventDefault();e.currentTarget.querySelector('[aria-pressed=true]').focus()}}>
+   <header>{label}<Popover.Close>Done</Popover.Close></header>
+   <div className="colors" onPointerLeave={()=>show(null)}>
+    {rows.map(row=><div key={row[0]}>{row.map(name=>
+     <button key={name} aria-label={name} aria-pressed={name===value}
+      onPointerEnter={e=>{if(e.pointerType==='mouse')show(name)}} onFocus={()=>show(name)} onBlur={()=>show(null)}
+      onClick={()=>{set(name);show(name)}}><i style={{background:items[name]}}/></button>
+    )}</div>)}
+   </div>
+   <footer>{preview||value} <small>{items[preview||value]}</small></footer>
+  </Popover.Content></Popover.Portal>
+ </Popover.Root>
+}
+function Sentence({layer,change}){
+ const [open,toggle]=useState(false)
+ const [draft,write]=useState('')
+ return <Popover.Root open={open} onOpenChange={next=>{if(next)write(layer.custom||'');toggle(next)}}>
+  <Popover.Trigger className="glass" aria-label={'Phrase — '+layer.phrase}><span>{layer.phrase}</span>⌄</Popover.Trigger>
+  <Popover.Portal><Popover.Content className="glass menu sentence" collisionPadding={8} sideOffset={8} aria-label="Layer sentence">
+   <form onSubmit={e=>{e.preventDefault();if(draft.trim()){change({phrase:'Custom',custom:draft.trim()});toggle(false)}}}>
+    <label>Sentence for {layer.font}
+     <input placeholder="Write your own sentence" value={draft} onChange={e=>write(e.target.value)}/>
+    </label>
+    <button disabled={!draft.trim()}>Apply</button>
+   </form>
+   {Object.keys(phrases).map(name=><Popover.Close key={name} aria-pressed={name===layer.phrase} onClick={()=>change({phrase:name})}>{name}</Popover.Close>)}
+  </Popover.Content></Popover.Portal>
+ </Popover.Root>
+}
+function Picker({label,items,value,set}){
+ return <Select.Root value={value} onValueChange={set}>
+ <Select.Trigger className="glass" aria-label={label+' — '+value}><span>{value}</span><Select.Icon>⌄</Select.Icon></Select.Trigger>
+ <Select.Portal><Select.Content className="menu glass" position="popper" sideOffset={9} collisionPadding={8}>
+ <Select.Viewport>{Object.keys(items).map(k=><Select.Item key={k} value={k} className="option">
+ <Select.ItemText>{k}</Select.ItemText><Select.ItemIndicator>✓</Select.ItemIndicator>
+ </Select.Item>)}</Select.Viewport></Select.Content></Select.Portal></Select.Root>
+}
+function Control({label,name=label,min,max,step=1,value,change,unit=''}) {
+ const display=(step===.1?value.toFixed(1):value)+unit
+ const signed=min===-max
+ const direction=value<0?'counterclockwise':value>0?'clockwise':'paused'
+ const range=signed?{left:Math.min(50,50+value/max*50)+'%',right:Math.min(50,50-value/max*50)+'%'}:undefined
+ return <div className="glass speed" title={signed?'Negative rolls counterclockwise · 0 pauses · Positive rolls clockwise':undefined}><span className="control-label">{label}</span>
+  <Slider.Root className="slider" min={min} max={max} step={step} value={[value]} onValueChange={([v])=>change(v)}>
+   <Slider.Track className={signed?'centered':undefined}><Slider.Range style={range}/></Slider.Track><Slider.Thumb aria-label={name} aria-valuetext={signed?display+' '+direction:display}/>
+  </Slider.Root><output>{display}</output>
+ </div>
+}
+
+const key='rolling-layers-v1'
+function initial(){
+ const names=['Gluten','Libre Franklin',...Object.keys(fonts).filter(n=>!['Gluten','Libre Franklin'].includes(n))]
+ try{
+  const saved=JSON.parse(localStorage.getItem(key))
+  if(saved?.layers.length===names.length&&saved.layers.every(l=>names.includes(l.font))){
+   // Older saves identified a layer by its original typeface.
+   if(typeof saved.active==='string'){
+    saved.active=saved.layers.findIndex(l=>l.font===saved.active)+1
+    saved.layers.forEach((l,i)=>{l.id=i+1})
+   }
+   const ids=new Set(saved.layers.map(l=>l.id))
+   if(ids.size===names.length&&ids.has(saved.active)&&saved.layers.every(l=>Number.isInteger(l.id)))return saved
+  }
+ }catch{}
+ const paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+ return {active:1,bg:'Warm paper',layers:names.map((font,i)=>({
+  id:i+1,font,visible:i<2,weight:fonts[font].max,scale:i===0?100:70,spacing:4,
+  speed:paused?0:[1,.7,1.2,.9][i%4],phrase:Object.keys(phrases)[i%4],
+  fg:['Black','Electric blue','Vermilion','Forest','Plum','Ochre','Teal','Rose'][i]
+ }))}
+}
+
+const cutouts={'Paper fold':0,'Ribbon twist':1,'Undertow':2,'Glass flutes':3,'Zipper':4,'Pixel scatter':5}
+
+function Ring({layer,inset,scale,brush,cutout}){
+ const sentence=phrases[layer.phrase]||layer.custom||phrases.Poetic
+ const canvas=useRef(),settings=useRef()
+ const font=family(layer.font)
+ const [loaded,ready]=useState(null)
+ useEffect(()=>{
+  let cancelled=false
+  document.fonts.load(layer.weight+' 100px '+font).then(()=>{if(!cancelled)ready(font)})
+  return ()=>{cancelled=true}
+ },[font])
+ settings.current=loaded&&{...layer,font:loaded,inset,scale,cutout,text:sentence.toUpperCase()+' • ',color:ink[layer.fg]}
+ useEffect(()=>animate(canvas.current,settings,brush.current),[brush])
+ return <canvas ref={canvas}
+  aria-label={layer.font+' — '+sentence} role="img"/>
+}
+
+function App(){
+ const [hidden,setHidden]=useState(false)
+ const [model,save]=useState(initial)
+ const {layers,active,bg,radius=27,cutout='Paper fold'}=model
+ const brush=useRef({x:Infinity,y:Infinity,radius:1})
+ const outline=useRef()
+ useEffect(()=>{
+  const b=brush.current,el=outline.current
+  function resize(){
+   b.radius=Math.min(innerWidth,innerHeight)*radius/100
+   el.style.width=2*b.radius+'px'
+  }
+  function hide(){
+   b.x=b.y=Infinity
+   el.hidden=true
+  }
+  function move(e){
+   if(b.pinch?.id!=null){
+    if(e.pointerId!==b.pinch.id)return
+    // Average recent movement so a flick and a held release feel different.
+    const g=b.pinch
+    const dt=Math.max(1,e.timeStamp-g.time)
+    const blend=1-Math.exp(-dt/32)
+    g.vx+=((e.clientX-g.x)*1000/dt-g.vx)*blend
+    g.vy+=((e.clientY-g.y)*1000/dt-g.vy)*blend
+    if(Math.hypot(e.clientX-g.startX,e.clientY-g.startY)>8)g.dragged=true
+    g.time=e.timeStamp
+    g.x=e.clientX
+    g.y=e.clientY
+   }
+   if(e.target.tagName!=='CANVAS'&&e.target.tagName!=='MAIN')return hide()
+   b.x=e.clientX;b.y=e.clientY
+   el.hidden=false
+   el.style.transform='translate3d('+b.x+'px,'+b.y+'px,0) translate(-50%,-50%)'
+  }
+  function press(e){
+   if(!e.isPrimary||e.button!==0||!['CANVAS','MAIN'].includes(e.target.tagName))return
+   move(e)
+   e.target.setPointerCapture(e.pointerId)
+   b.pinch={started:e.timeStamp,id:e.pointerId,x:b.x,y:b.y,startX:b.x,startY:b.y,time:e.timeStamp,vx:0,vy:0}
+  }
+  function release(e){
+   const pinch=b.pinch
+   if(pinch?.id!=null){
+    if(e.pointerId!=null&&pinch.id!==e.pointerId)return
+    if(e.type==='pointerup')move(e)
+    else pinch.vx=pinch.vy=0
+    if(e.type==='pointerup'&&!pinch.dragged&&e.timeStamp-pinch.started<400)setHidden(false)
+    pinch.id=null
+    pinch.released=performance.now()
+   }
+   if(e.pointerType!=='mouse'||e.type==='pointercancel')hide()
+  }
+  resize()
+  const events={resize,pointermove:move,pointerdown:press,pointerup:release,pointercancel:release,blur:release}
+  document.documentElement.addEventListener('pointerleave',hide)
+  for(const [name,fn] of Object.entries(events))window.addEventListener(name,fn)
+  return ()=>{
+   document.documentElement.removeEventListener('pointerleave',hide)
+   for(const [name,fn] of Object.entries(events))window.removeEventListener(name,fn)
+  }
+ },[radius])
+ const current=layers.find(l=>l.id===active)
+ const {font,speed,spacing,weight,scale,fg}=current
+ const maxWeight=fonts[font].max
+ useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(model))}catch{}},[model])
+ function change(id,patch){
+  save(m=>({...m,layers:m.layers.map(l=>l.id===id?{...l,...patch}:l)}))
+ }
+ const field=k=>v=>change(active,{[k]:v})
+ function reorder(id,to){
+  save(m=>{
+   const next=m.layers.slice()
+   const [item]=next.splice(next.findIndex(l=>l.id===id),1)
+   next.splice(to,0,item)
+   return {...m,layers:next}
+  })
+ }
+ const visible=layers.filter(l=>l.visible)
+ const requested=visible.reduce((sum,l)=>sum+l.scale/100,0)
+ const [budget,setBudget]=useState(.24)
+ const panel=useRef()
+ useEffect(()=>{
+  const resize=()=>{
+   const {width,height}=panel.current.getBoundingClientRect()
+   setBudget(Math.max(.12,Math.min(innerWidth-width,innerHeight-height)/2/Math.min(innerWidth,innerHeight)-.006))
+  }
+  const observer=new ResizeObserver(resize)
+  observer.observe(panel.current)
+  window.addEventListener('resize',resize)
+  return ()=>{observer.disconnect();window.removeEventListener('resize',resize)}
+ },[])
+ // Fit the visible rows together without changing their relative sizes.
+ const fit=visible.length===1?1:Math.min(1,(budget-.012)/(.132*requested))
+ let inset=0
+ const rings=visible.map(layer=>{
+  const height=layer.scale/100*fit
+  const ring=<Ring key={layer.id} cutout={cutout} brush={brush} layer={layer} inset={inset} scale={height/(1-2*inset)}/>
+  inset+=height*.132
+  return ring
+ })
+ return <main style={{backgroundColor:paper[bg]}} className={bg==='Grainy paper'?'grain':''}>
+ {rings}
+ {hidden&&<button className="restore glass" onClick={()=>setHidden(false)}>Show controls</button>}
+ <div ref={outline} className="brush" hidden aria-hidden="true"/>
+ <section ref={panel} style={{visibility:hidden?'hidden':'visible'}}>
+ <button className="glass hide" onClick={()=>setHidden(true)}>Hide controls <span>· Tap to return</span></button>
+ <Control label="Speed" name="Rotation speed" min={-2} max={2} step={.1} value={speed} change={field('speed')} unit="×"/>
+ <Control label="Spacing" name="Letter spacing" min={-20} max={8} step={.5} value={spacing} change={field('spacing')} unit="%"/>
+ <Control label="Boldness" min={400} max={maxWeight} step={10} value={weight} change={field('weight')}/>
+ <Control label="Font size" min={20} max={250} value={scale} change={field('scale')} unit="%"/>
+ <Control label="Radius" name="Global distortion radius" min={5} max={60} value={radius} change={radius=>save(m=>({...m,radius}))} unit="%"/>
+ <div className="cutout"><span>Cutout</span>
+ <Picker label="Cutout" items={cutouts} value={cutout} set={cutout=>save(m=>({...m,cutout}))}/>
+ </div>
+ <div className="row">
+ <FontPicker active={active} layers={layers} ink={ink} reorder={reorder}
+  set={active=>save(m=>({...m,active}))} change={change}/>
+ <Sentence key={active} layer={current} change={patch=>change(active,patch)}/>
+ <ColorPicker label="Background" items={paper} value={bg} set={bg=>save(m=>({...m,bg}))}/>
+ <ColorPicker label="Text color" items={ink} value={fg} set={field('fg')}/>
+ </div></section></main>
+}
+createRoot(document.querySelector('#root')).render(<App/>)
