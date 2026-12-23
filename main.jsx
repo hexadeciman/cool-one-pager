@@ -157,7 +157,6 @@ function App(){
     const blend=1-Math.exp(-dt/32)
     g.vx+=((e.clientX-g.x)*1000/dt-g.vx)*blend
     g.vy+=((e.clientY-g.y)*1000/dt-g.vy)*blend
-    if(Math.hypot(e.clientX-g.startX,e.clientY-g.startY)>8)g.dragged=true
     g.time=e.timeStamp
     g.x=e.clientX
     g.y=e.clientY
@@ -171,8 +170,8 @@ function App(){
    if(!e.isPrimary||e.button!==0||!['CANVAS','MAIN'].includes(e.target.tagName))return
    move(e)
    e.target.setPointerCapture(e.pointerId)
-   b.press={started:e.timeStamp,id:e.pointerId,x:b.x,y:b.y,startX:b.x,startY:b.y,time:e.timeStamp,vx:0,vy:0}
-   // Track taps and brush movement even when the path should stay put.
+   b.press={id:e.pointerId,x:b.x,y:b.y,startX:b.x,startY:b.y,time:e.timeStamp,vx:0,vy:0}
+   // Track brush movement even when the path should stay put.
    b.pinch=dragging?b.press:null
   }
   function release(e){
@@ -181,7 +180,6 @@ function App(){
     if(e.pointerId!=null&&pinch.id!==e.pointerId)return
     if(e.type==='pointerup')move(e)
     else pinch.vx=pinch.vy=0
-    if(e.type==='pointerup'&&e.pointerType==='mouse'&&!pinch.dragged&&e.timeStamp-pinch.started<400)setHidden(false)
     b.press=null
     pinch.id=null
     pinch.released=performance.now()
@@ -258,7 +256,7 @@ function App(){
  <div className="panel-actions">
  <button className="glass" onClick={()=>setHidden(true)}>Hide controls</button>
  <button className="glass" role="switch" aria-label="Dragging" aria-checked={dragging}
-  onClick={()=>save(m=>({...m,dragging:!dragging}))}>Dragging <span>{dragging?'On':'Off'}</span></button>
+  onClick={()=>save(m=>({...m,dragging:!dragging}))}>Dragging <i aria-hidden="true"/></button>
  </div>
  <Control label="Speed" name="Rotation speed" min={-2} max={2} step={.1} value={speed} change={field('speed')} unit="×"/>
  <Control label="Spacing" name="Letter spacing" min={-20} max={8} step={.5} value={spacing} change={field('spacing')} unit="%"/>
