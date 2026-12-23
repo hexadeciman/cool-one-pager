@@ -1,6 +1,6 @@
 # Holographic face
 
-**Alice** is the default website character. Her mesh is `head.bin`. [View Alice from seven angles](../portrait-review/Website-Original.jpg).
+**[Brenda](#brenda)** is the default website character. **Alice** remains available in the Model picker. Alice’s mesh is `head.bin`. [View Alice from seven angles](../portrait-review/Website-Original.jpg).
 
 Mount Face inside a centered, isolated grid with visible (controls hidden) and inset (the accumulated ring thickness as a fraction of the short side). The component sits behind the rings and never captures pointer events. Three.js loads on demand. Tune pose and motion in scene.js, color and the model-space fade in chrome.frag.
 
@@ -28,8 +28,18 @@ Moving the pointer toward either side of the viewport turns the head to a full p
 
 ## Optional Mint head
 
-The Model picker defaults to Alice and remembers the choice alongside the ring settings. Choosing Mint head loads [Mint’s Female Head Base Mesh](https://mint.gg/free-3d-models/female-head-base-mesh) (CC0 1.0). The local `mint.glb` is the source mesh with unused materials and textures removed.
+The Model picker defaults to Brenda and remembers the choice alongside the ring settings. Choosing Mint head loads [Mint’s Female Head Base Mesh](https://mint.gg/free-3d-models/female-head-base-mesh) (CC0 1.0). The local `mint.glb` is the source mesh with unused materials and textures removed.
 
 The browser loads `mint.bin` only when Mint head is selected. It uses the same binary layout as Alice, with its own 9,505 vertices and 19,006 triangles. The GLB’s UV seams were welded, then the face, ear rims, jaw and neck were reshaped for the lifted pose using facial landmarks and Alice’s contours as guides. The fitted mesh contains per-view texture coordinates, surface visibility, ambient occlusion and alignment offsets for the shared portrait and atlas.
 
 The `MINT` path in `chrome.frag` adjusts the far cheek, eyelids, nose and lips as the viewing angle changes. In the middle of a downward nod, a level projection on the bridge of the nose fills the area hidden in the tilted views. Keep the shader calibration and baked coordinates together when replacing the mesh.
+
+## Brenda
+
+Meshy 7.5 generated Brenda from the supplied front, left three-quarter and both profile views. The untextured model is Meshy task `01a2a494-7cb2-71c5-901a-48bc5497d812`. The [Meshy still](../portrait-review/Brenda-Meshy.png) serves as the fallback if WebGL fails.
+
+The picker loads `brenda.glb` (110,000 triangles) on demand. The scene accounts for the lift already present in the bust and fades out the shoulders. Brenda uses normal-based lighting in `brenda.js` because the imported geometry lacks Alice’s projection coordinates.
+
+Brenda’s five-bone rig is created at runtime in `rigBrenda`. The bust stays fixed, three neck joints distribute the turn, and the head carries most of the nod. Skin weights follow the jawline to keep the face rigid. The original GLB remains unchanged.
+
+Brenda follows the pointer with a 250 ms delay and turns up to 60° in either direction. With controls hidden, click or tap the artwork to toggle her eyes. The vertex shader lifts the sculpted lashes. The fragment shader projects the eyes from the [generated portrait](../portrait-review/Brenda-Gaze.png) onto the Meshy eyelids in head space. The chin eases down as the eyes open. Reduced motion switches the lids instantly.

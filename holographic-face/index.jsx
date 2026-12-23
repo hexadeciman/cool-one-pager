@@ -1,13 +1,16 @@
 import React,{useEffect,useRef} from 'react'
 import still from './still.png'
 
+import preview from '../portrait-review/Brenda-Meshy.png'
+
 export default function Face({visible,inset,model}){
  const host=useRef(null)
  useEffect(()=>{
   const el=host.current, controller=new AbortController()
+  const fallback=model==='Brenda'?preview:still
   import('./scene').then(({mount})=>mount(el,controller.signal,model))
    .catch(error=>{if(!controller.signal.aborted){
-    el.style.backgroundImage=`url("${still}")`
+    el.style.backgroundImage=`url("${fallback}")`
     console.warn('Using still portrait',error)
    }})
   return ()=>controller.abort()

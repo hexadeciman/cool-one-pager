@@ -13,6 +13,7 @@ try{
  assert.equal(await picker.isVisible(),false)
  assert.equal((await images()).length,4)
  await button('Show controls').click()
+ await p.getByRole('combobox',{name:'Model — Brenda'}).waitFor()
  assert.equal(await p.getByRole('switch',{name:'Dragging'}).getAttribute('aria-checked'),'false')
  await p.waitForTimeout(600)
  await p.screenshot({path:'/tmp/rings.png'})

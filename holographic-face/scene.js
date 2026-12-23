@@ -1,3 +1,4 @@
+import {loadBrenda,brendaMaterial,rigBrenda} from './brenda.js'
 import {sculptAiden,aidenMaterial} from './aiden.js'
 import {WebGLRenderer,OrthographicCamera,Scene,Mesh,ShaderMaterial,BufferGeometry,BufferAttribute,Vector2,Vector4,TextureLoader,MathUtils} from 'three'
 import mintURL from './mint.bin?url'
@@ -50,8 +51,8 @@ async function loadHead(signal,mint){
 }
 
 export async function mount(el,signal,model){
- const mint=model==='Mint head',aiden=model==='Aiden'
- const {geo,portrait,views}=await loadHead(signal,mint)
+ const mint=model==='Mint head',aiden=model==='Aiden',brenda=model==='Brenda'
+ const {geo,portrait,views}=await (brenda?loadBrenda(signal):loadHead(signal,mint))
  function disposeAssets(){
   geo.dispose()
   portrait?.dispose()
@@ -66,7 +67,7 @@ export async function mount(el,signal,model){
   portrait:{value:portrait},views:{value:views},weights:{value:new Vector4()},
   right:{value:false},above:{value:false},time:{value:0},cursor:{value:new Vector2(3,3)},strength:{value:0}
  }
- const material=aiden?aidenMaterial(uniforms):new ShaderMaterial({defines:mint?{MINT:1}:{},uniforms,transparent:true,fragmentShader,vertexShader:`
+ const material=brenda?brendaMaterial(uniforms):aiden?aidenMaterial(uniforms):new ShaderMaterial({defines:mint?{MINT:1}:{},uniforms,transparent:true,fragmentShader,vertexShader:`
  attribute vec4 frontUV;
  attribute vec3 leftUV,leftProfileUV,aboveUV,belowUV,rightUV,rightProfileUV;
  attribute vec4 leftTurn,leftSide,lookDown,lookUp,rightTurn,rightSide;
@@ -135,11 +136,19 @@ export async function mount(el,signal,model){
   local=vec3(p.y,dot(position.yz,vec2(.927184,.374607)),position.x);
   gl_Position=projectionMatrix*p;
  }`})
- const head=new Mesh(geo,material)
+ const rig=brenda?rigBrenda(geo,material):null
+ const head=rig?.mesh??new Mesh(geo,material)
  scene.add(head)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let x=0,y=0,t=0,id,last=0,yaw=0,pitch=0,near=0
- const reset=()=>{x=y=near=0}
+ const brendaTurn=MathUtils.degToRad(60),reactionMs=250
+ const pending=[]
+ let targetX=0,targetY=0
+ let eyesOpen=false
+ const reset=()=>{
+  pending.length=0
+  targetX=targetY=x=y=near=0
+ }
  function move(e){
   const r=el.getBoundingClientRect()
   x=MathUtils.clamp(e.clientX/innerWidth*2-1,-1,1)
@@ -154,33 +163,60 @@ export async function mount(el,signal,model){
   const still=reduced.matches
   t=still?0:t+dt
   const k=1-Math.exp(-dt*6)
-  yaw=still?0:yaw+(x-yaw)*k
-  pitch=still?0:pitch+(y-pitch)*k
+  if(rig&&!still){
+   // Delay both axes together, then ease toward the recorded pointer path.
+   const lastPoint=pending.at(-1)
+   if(x!==(lastPoint?.x??targetX)||y!==(lastPoint?.y??targetY)){
+    pending.push({x,y,at:now+reactionMs})
+   }
+   while(pending.length&&pending[0].at<=now){
+    const point=pending.shift()
+    targetX=point.x
+    targetY=point.y
+   }
+  }else{
+   pending.length=0
+   targetX=still?0:x
+   targetY=still?0:y
+  }
+  yaw=still?0:yaw+(targetX-yaw)*k
+  pitch=still?0:pitch+(targetY-pitch)*k
   uniforms.time.value=t
   uniforms.strength.value=still?0:uniforms.strength.value+(near-uniforms.strength.value)*k
   const intro=still?0:Math.pow(Math.max(0,1-t/1.6),3)
-  // The center stays calm. Moving out to an edge reaches the corresponding profile.
-  const turn=profileTurn*yaw*(.51+.49*yaw*yaw)+.044*Math.sin(t*.53)*(1-yaw*yaw)
-  const angle=Math.abs(turn)
-  const toQuarter=Math.min(1,angle/quarterTurn)
-  const toProfile=Math.max(0,(angle-quarterTurn)/(profileTurn-quarterTurn))
-  const lift=frontLift+(quarterLift-frontLift)*toQuarter+(profileLift-quarterLift)*toProfile
-  // Taper the nod at the three-quarter view so both profiles keep their fitted lift.
-  const nod=pitch>0?pitch*(.21+.79*pitch*pitch):pitch
-  const delta=-nod*(pitch>0?frontLift-lowLift:highLift-frontLift)+.023*Math.sin(t*.7)-intro*.14
-  const vertical=MathUtils.clamp(delta*(1-MathUtils.smoothstep(angle,0,quarterTurn)),lowLift-frontLift,highLift-frontLift)
-  const tiltWeight=vertical/(vertical<0?lowLift-frontLift:highLift-frontLift)
-  const arcWeight=1-tiltWeight
-  uniforms.weights.value.set(
-   (1-toQuarter)*arcWeight,(toQuarter-toProfile)*arcWeight,toProfile*arcWeight,tiltWeight
-  )
-  uniforms.right.value=turn>0
-  uniforms.above.value=vertical<0
-  head.rotation.set(-lift-vertical,turn,.014*Math.sin(t*.83)-.038*Math.sin(2*turn),'YXZ')
-  head.scale.setScalar(aiden?.966:1-.076*MathUtils.smoothstep(angle,.43,profileTurn))
-  if(mint)head.scale.x*=1+.043*(1-toQuarter)+.027*tiltWeight
-  head.position.x=.031*Math.sin(2*turn)-.084*toProfile*Math.sign(turn)
-  head.position.y=-.01+.031*Math.sin(t*1.2)-intro*.085-.036*toProfile
+  const sway=.044*Math.sin(t*.53)*(1-yaw*yaw)
+  const turn=(rig?brendaTurn*yaw:profileTurn*yaw*(.51+.49*yaw*yaw))+sway
+  const roll=.014*Math.sin(t*.83)-.038*Math.sin(2*turn)
+  const idleLift=.023*Math.sin(t*.7)-intro*.14
+  if(rig){
+   // Keep the full nod range even at the turn limit.
+   const attention=rig.blink(eyesOpen,dt,still)
+   // Lower the chin toward the viewer when the eyes open.
+   const neutral=MathUtils.lerp(frontLift,.16,attention)
+   const lift=neutral+pitch*(pitch>0?lowLift-neutral:neutral-highLift)
+   rig.pose(turn,MathUtils.clamp(lift+idleLift,lowLift,highLift),roll)
+  }else{
+   const angle=Math.abs(turn)
+   const toQuarter=Math.min(1,angle/quarterTurn)
+   const toProfile=Math.max(0,(angle-quarterTurn)/(profileTurn-quarterTurn))
+   const lift=frontLift+(quarterLift-frontLift)*toQuarter+(profileLift-quarterLift)*toProfile
+   // Taper the nod at the three-quarter view so both profiles keep their fitted lift.
+   const nod=pitch>0?pitch*(.21+.79*pitch*pitch):pitch
+   const delta=-nod*(pitch>0?frontLift-lowLift:highLift-frontLift)+idleLift
+   const vertical=MathUtils.clamp(delta*(1-MathUtils.smoothstep(angle,0,quarterTurn)),lowLift-frontLift,highLift-frontLift)
+   const tiltWeight=vertical/(vertical<0?lowLift-frontLift:highLift-frontLift)
+   const arcWeight=1-tiltWeight
+   uniforms.weights.value.set(
+    (1-toQuarter)*arcWeight,(toQuarter-toProfile)*arcWeight,toProfile*arcWeight,tiltWeight
+   )
+   uniforms.right.value=turn>0
+   uniforms.above.value=vertical<0
+   head.rotation.set(-lift-vertical,turn,roll,'YXZ')
+   head.scale.setScalar(aiden?.966:1-.076*MathUtils.smoothstep(angle,.43,profileTurn))
+   if(mint)head.scale.x*=1+.043*(1-toQuarter)+.027*tiltWeight
+   head.position.x=.031*Math.sin(2*turn)-.084*toProfile*Math.sign(turn)
+   head.position.y=-.01+.031*Math.sin(t*1.2)-intro*.085-.036*toProfile
+  }
   gpu.render(scene,camera)
   if(!still)id=requestAnimationFrame(draw)
  }
@@ -194,6 +230,22 @@ export async function mount(el,signal,model){
  const observer=new MutationObserver(refresh),resize=new ResizeObserver(refresh)
  observer.observe(el,{attributes:true,attributeFilter:['data-visible']})
  resize.observe(el)
+ if(rig){
+  let press=null
+  window.addEventListener('pointerdown',e=>{
+   press=e.isPrimary&&e.button===0&&el.dataset.visible==='true'&&e.target.matches('main,canvas')?e:null
+  },{signal})
+  window.addEventListener('pointermove',e=>{
+   if(press&&Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)>6)press=null
+  },{signal})
+  window.addEventListener('pointerup',e=>{
+   if(press?.pointerId!==e.pointerId)return
+   press=null
+   eyesOpen=!eyesOpen
+   if(reduced.matches)refresh()
+  },{signal})
+  window.addEventListener('pointercancel',()=>{press=null},{signal})
+ }
  window.addEventListener('pointermove',move,{signal})
  window.addEventListener('pointerdown',move,{signal})
  window.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')reset()},{signal})
@@ -203,6 +255,7 @@ export async function mount(el,signal,model){
  reduced.addEventListener('change',refresh,{signal})
  signal.addEventListener('abort',()=>{
   cancelAnimationFrame(id);observer.disconnect();resize.disconnect()
+  rig?.dispose()
   disposeAssets();material.dispose();gpu.dispose();gpu.domElement.remove()
  })
  el.append(gpu.domElement)

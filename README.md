@@ -2,6 +2,8 @@
 
 [Live demo](https://hexadeciman.github.io/cool-one-pager/)
 
+Brenda follows your pointer. Click or tap the artwork to open and close her eyes. The Model picker remembers your selection. [Brenda’s mesh](holographic-face/brenda.glb) was generated with [Meshy](https://www.meshy.ai/) and rigged for this site.
+
 Move your pointer or slide a finger over the letters to magnify them. Open the gear in the bottom-right corner to change the type, colors, and motion. Turn on **Dragging** to pull an edge and watch it spring back.
 
 [![Four rings of moving type on warm paper, with enlarged letters under the circular pointer](preview.png)](https://hexadeciman.github.io/cool-one-pager/)

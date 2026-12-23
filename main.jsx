@@ -87,12 +87,14 @@ function Control({label,name=label,min,max,step=1,value,change,unit=''}) {
 }
 
 const key='rolling-layers-v1'
+const defaultFace='Brenda'
 function initial(){
  const names=Object.keys(fonts)
  try{
   const saved=JSON.parse(localStorage.getItem(key))
   if(saved?.layers.length===names.length&&saved.layers.every(l=>names.includes(l.font))){
-   if(!saved.face||saved.face==='Original')saved.face='Alice'
+   if(!saved.face)saved.face=defaultFace
+   else if(saved.face==='Original')saved.face='Alice'
    // Older saves identified a layer by its original typeface.
    if(typeof saved.active==='string'){
     saved.active=saved.layers.findIndex(l=>l.font===saved.active)+1
@@ -113,7 +115,7 @@ function initial(){
   {font:'Genos',fg:'Teal',speed:1.2,phrase:'Playful'},
   {font:'Sour Gummy',fg:'Rose',speed:.9,phrase:'Literal'}
  ]
- return {active:4,bg:'Warm paper',radius:18,cutout:'Paper fold',dragging:false,face:'Alice',
+ return {active:4,bg:'Warm paper',radius:18,cutout:'Paper fold',dragging:false,face:defaultFace,
   layers:preset.map((layer,i)=>({
    id:i+1,visible:!!layer.custom,weight:fonts[layer.font].max,spacing:4,scale:70,
    phrase:'Custom',...layer,speed:paused?0:layer.speed
@@ -305,7 +307,7 @@ function App(){
  <Control label="Font size" min={20} max={250} value={scale} change={field('scale')} unit="%"/>
  <Control label="Radius" name="Global distortion radius" min={5} max={60} value={radius} change={radius=>save(m=>({...m,radius}))} unit="%"/>
  <div className="cutout"><span>Model</span>
- <Picker label="Model" items={{Alice:0,Aiden:1,'Mint head':2}} value={model.face} set={face=>save(m=>({...m,face}))}/>
+ <Picker label="Model" items={{Brenda:3,Alice:0,Aiden:1,'Mint head':2}} value={model.face} set={face=>save(m=>({...m,face}))}/>
  </div>
  <div className="cutout"><span>Cutout</span>
  <Picker label="Cutout" items={cutouts} value={cutout} set={cutout=>save(m=>({...m,cutout}))}/>
