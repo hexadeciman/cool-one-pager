@@ -78,12 +78,25 @@ section{max-height:94dvh;overflow:auto;scrollbar-width:none;overscroll-behavior:
 .panel-actions{grid-column:1/-1;display:flex;justify-content:center;gap:8px;margin-bottom:.65em}
 .panel-actions button,main .restore{justify-content:center;width:auto;font-size:13px;min-height:44px;gap:.4em;white-space:nowrap}
 .panel-actions{position:sticky;top:0;z-index:2}
-.panel-actions button,main .restore{background-color:#faf7efe6;color:#181816}
+.panel-actions button{background-color:#faf7efe6;color:#181816}
 .panel-actions i{display:block;flex:none;width:34px;height:20px;padding:3px;border-radius:20px;background:#77746e}
 .panel-actions i::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white}
 .panel-actions [aria-checked=true] i{background:#006144}
 .panel-actions [aria-checked=true] i::after{transform:translateX(14px)}
-main .restore{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:0 1.25em}
+main .restore{
+ position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));
+ width:44px;height:44px;padding:0;border-radius:99px;z-index:3;
+ color:#18181680;border-color:#ffffff60;background:linear-gradient(145deg,#ffffff38,#ffffff08 65%,#ffffff20);
+ -webkit-backdrop-filter:blur(5px) saturate(1.2);backdrop-filter:blur(5px) saturate(1.2);
+ box-shadow:inset 0 1px 2px #ffffff70,0 2px 8px #39251310;
+ transition:color .2s,background-color .2s
+}
+main .restore:is(:active,:focus-visible){color:#181816;background-color:#ffffff80}
+@media(hover:hover){main .restore:hover{color:#181816;background-color:#ffffff60}}
+@media(prefers-reduced-motion:no-preference){
+ section{transition:opacity .22s,scale .3s,visibility 0s}
+ section[inert]{opacity:0;scale:.94;transition:opacity .16s,scale .2s,visibility 0s .2s}
+}
 .menu:is(.palette,.sentence){width:min(378px,95vw);max-height:min(88dvh,var(--radix-popover-content-available-height));overflow:auto;overscroll-behavior:contain;padding:10px;background:#fffcf5fa}
 .palette{display:flex;flex-direction:column}
 .palette header,.palette footer{display:flex;align-items:center;justify-content:space-between;padding:0 8px;flex:none}
