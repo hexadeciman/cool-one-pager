@@ -129,7 +129,7 @@ function Ring({layer,inset,scale,brush,cutout}){
 function App(){
  const [hidden,setHidden]=useState(false)
  const [model,save]=useState(initial)
- const {layers,active,bg,radius=27,cutout='Paper fold'}=model
+ const {layers,active,bg,radius=27,cutout='Paper fold',dragging=true}=model
  const background=paper[bg]
  React.useLayoutEffect(()=>{
   // Match the space Safari exposes outside the canvas and during overscroll.
@@ -149,10 +149,10 @@ function App(){
    el.hidden=true
   }
   function move(e){
-   if(b.pinch?.id!=null){
-    if(e.pointerId!==b.pinch.id)return
+   if(b.press){
+    if(e.pointerId!==b.press.id)return
     // Average recent movement so a flick and a held release feel different.
-    const g=b.pinch
+    const g=b.press
     const dt=Math.max(1,e.timeStamp-g.time)
     const blend=1-Math.exp(-dt/32)
     g.vx+=((e.clientX-g.x)*1000/dt-g.vx)*blend
@@ -171,20 +171,24 @@ function App(){
    if(!e.isPrimary||e.button!==0||!['CANVAS','MAIN'].includes(e.target.tagName))return
    move(e)
    e.target.setPointerCapture(e.pointerId)
-   b.pinch={started:e.timeStamp,id:e.pointerId,x:b.x,y:b.y,startX:b.x,startY:b.y,time:e.timeStamp,vx:0,vy:0}
+   b.press={started:e.timeStamp,id:e.pointerId,x:b.x,y:b.y,startX:b.x,startY:b.y,time:e.timeStamp,vx:0,vy:0}
+   // Track taps and brush movement even when the path should stay put.
+   b.pinch=dragging?b.press:null
   }
   function release(e){
-   const pinch=b.pinch
-   if(pinch?.id!=null){
+   const pinch=b.press
+   if(pinch){
     if(e.pointerId!=null&&pinch.id!==e.pointerId)return
     if(e.type==='pointerup')move(e)
     else pinch.vx=pinch.vy=0
-    if(e.type==='pointerup'&&!pinch.dragged&&e.timeStamp-pinch.started<400)setHidden(false)
+    if(e.type==='pointerup'&&e.pointerType==='mouse'&&!pinch.dragged&&e.timeStamp-pinch.started<400)setHidden(false)
+    b.press=null
     pinch.id=null
     pinch.released=performance.now()
    }
    if(e.pointerType!=='mouse'||e.type==='pointercancel')hide()
   }
+  if(!dragging)b.pinch=null
   resize()
   const events={resize,pointermove:move,pointerdown:press,pointerup:release,pointercancel:release,blur:release}
   document.documentElement.addEventListener('pointerleave',hide)
@@ -193,7 +197,7 @@ function App(){
    document.documentElement.removeEventListener('pointerleave',hide)
    for(const [name,fn] of Object.entries(events))window.removeEventListener(name,fn)
   }
- },[radius])
+ },[radius,dragging])
  const current=layers.find(l=>l.id===active)
  const {font,speed,spacing,weight,scale,fg}=current
  const maxWeight=fonts[font].max
@@ -246,7 +250,11 @@ function App(){
  {hidden&&<button className="restore glass" onClick={()=>setHidden(false)}>Show controls</button>}
  <div ref={outline} className="brush" hidden aria-hidden="true"/>
  <section ref={panel} style={{visibility:hidden?'hidden':'visible'}}>
- <button className="glass hide" onClick={()=>setHidden(true)}>Hide controls <span>· Tap to return</span></button>
+ <div className="panel-actions">
+ <button className="glass" onClick={()=>setHidden(true)}>Hide controls</button>
+ <button className="glass" role="switch" aria-label="Dragging" aria-checked={dragging}
+  onClick={()=>save(m=>({...m,dragging:!dragging}))}>Dragging <span>{dragging?'On':'Off'}</span></button>
+ </div>
  <Control label="Speed" name="Rotation speed" min={-2} max={2} step={.1} value={speed} change={field('speed')} unit="×"/>
  <Control label="Spacing" name="Letter spacing" min={-20} max={8} step={.5} value={spacing} change={field('spacing')} unit="%"/>
  <Control label="Boldness" min={400} max={maxWeight} step={10} value={weight} change={field('weight')}/>
